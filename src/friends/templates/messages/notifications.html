@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+{% for notif in notifications %}
+
+<p><a href="{{notif.url}}"> {{notif.message}}</a> - {{notif.created_at|date:"d/m H:i"}} </p>
+{% empty %}
+<p>Aucune notification. </p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{%  block content %}
+{% load static %}
+{% load friend_extras %}
+<link rel="stylesheet" href="{% static 'css/friend_list.css' %}">
+<script src="{% static 'js/friends.js' %}"></script>
+<div class="contenaire">
+       <div class="row">
+             <div class="col">
+                    <h3> Mes amis </h3>
+                     {% if friends %}
+                         {% for friend in friends %}
+                            <div class="card">
+                                    <div class="card-body">
+                                          <div class="user-info">
+                                               {% if friend.profile_user.photo_profile and profile_user.photo_profile.url %}
+                                                    <img src="{{ friend.profile_user.photo_profile.url }}" alt="{{ friend.username}}" class="avatar-img">
+                                                 {% else %}
+                                              <a href="{% url 'app:profile' username.username">
+                                                  <div class="avatar" style="background-color: {{friend.username|avatar_color}}">
+                                                       {{ friend.username|first_letter }}
+                                                   </div>
+                                              </a>
+                                               {% endif %}
+                                              <div>
+                                                    <strong> {{ friend.username}}</strong>
+                                              </div>
+                                           </div>
+                                        <a href="{% url 'friends:conversation' friend.id %}" class="btn btn-primary">
+                                                    Envoyer un message
+                                        </a>
+                                    </div>
+                            </div>
+                         {% endfor %}
+                     {% else %}
+                          <p class="text-muted"> Tu n'as pas encore d'ami</p>
+                     {% endif %}
+                           <h4> Demandes reçues </h4>
+                          {% for req in pending_receiver %}
+                             <div class="card" id="req-{{req.pk }}">
+                               <div class="card-body">
+                                     <div class="user-info">
+                                                 {% if req.requester.profile_user.photo_profile and profile_user.photo_profile.url %}
+                                                    <img src="{{ req.requester.profile_user.photo_profile.url }}" alt="{{ req.requester.username}}" class="avatar-img">
+                                                 {% else %}
+                                                   <div class="avatar" style="background-color: {{req.requester.username|avatar_color}}">
+                                                       {{ req.requester.username|first_letter }}
+                                                   </div>
+                                               {% endif %}
+                                               <div>
+                                                     <span> {{ req.requester.username}} veut etre ton ami(e)</span>
+                                                   <br>
+                                                   <small class="text-muted"> {{ req.created_at|time_ago }}</small>
+                                               </div>
+                                     </div>
+                                           <div class="btn-group">
+                                                <button onclick="handleRequest({{ req.pk}}, 'accept')" class="btn btn-success"> Accepter</button>
+                                                <button onclick="handleRequest({{ req.pk}}, 'reject')" class="btn btn-danger"> Refuser</button>
+                                           </div>
+                               </div>
+                             </div>
+                                 {% empty %}
+                                 <p class="text-muted"> Aucune demande </p>
+                          {% endfor %}
+                                  <h4> Suggestion d'ami</h4>
+                                 {% for user in suggestion %}
+                                    <div class="card" id="sug-{{ user.id }}">
+                                          <div class="card-body">
+                                                <div class="user-info">
+                                                     {% if user.profile_user.photo_profile and profile_user.photo_profile.url %}
+                                                    <img src="{{user.profile_user.photo_profile.url}}" alt="{{ user.username}}" class="avatar-img">
+                                                     {% else %}
+                                                       <div class="avatar" style="background-color: {{ user.username|avatar_color}}">
+                                                            {{ user.username|first_letter }}
+                                                       </div>
+                                                     {% endif %}
+                                                    <span> {{ user.username}} </span>
+                                                </div>
+                                              <button onclick="sendRequest({{user.id}},this)" class="btn btn-outline"> Envoyer une demande d'amitié</button>
+                                          </div>
+                                    </div>
+                                        {% empty %}
+                                        <p class="text-muted"> Plus personne à ajouter</p>
+                                 {% endfor %}
+             </div>
+       </div>
+</div>
+{% endblock %}

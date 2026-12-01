@@ -1,0 +1,14 @@
+
+<div id="logoutModal" class="modal-overlay" onclick="closeLogoutModal()">
+    <div class="modale-content" onclick="envent.stopPropagation()">
+      <h3> Déconnexion </h3>
+       <p> Tu es sur de vouloir te déconnecter ?</p>
+       <div class="modale-action">
+         <button type="button" class="btn-cancel" onclick="closeLogoutModale()">Non, annuler </button>
+         <form action="{% url 'app:logout' %}" method="post">
+           {% csrf_token %}
+           <button type="submit" class="btn-confirm"> Oui, je confirmes ma deconnexion </button>
+         </form>
+       </div>
+    </div>
+</div>

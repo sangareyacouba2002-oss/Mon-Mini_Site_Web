@@ -1,0 +1,227 @@
+.container {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+.row{ width: 100%}
+.col { width: 100%}
+h3, h4{
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+.card{
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+}
+.card.hide{
+    opacity: 0;
+    transform: translateX(-50px);
+}
+.card-body{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.btn {
+    padding: 0.5rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.2s;
+    font-weight: 500;
+}
+.btn:hover:not(:disabled){
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px  rgba(0,0,0,0.15);
+}
+.btn:disabled{
+    cursor: not-allowed;
+    opacity: 0.6;
+    background: red;
+}
+.btn-primary{
+    background: #007bff;
+    color: white;
+}
+.btn-success{
+    background:#007bff ;
+    color: white;
+}
+.btn-danger{
+    background: #dc3545;
+    color: white;
+}
+.btn-outline{
+    background: transparent;
+    border: 2px solid #007bff;
+    color: #007bff;
+}
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+.btn-disabled {
+    background: #6c757d;
+    color: white;
+}
+.btn-group{
+    display: flex;
+    gap: 0.5rem;
+}
+.text-muted {
+    color: #6c757d;
+    font-style: italic;
+    margin: 1rem 0;
+}
+.user-info{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.avatar-img,.avatar{
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: white;
+    font-size: 18px;
+    border: 2px solid #e0e0e0;
+}
+.avatar-m{
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+/* le conteneur qui aligne les carte*/
+.Liste-demande{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    height: auto;
+}
+
+.carte-demande{
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+    align-items: center;
+    flex-direction: row;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+
+}
+.carte-demande.hide{
+    opacity: 0;
+    transform: translateX(-50px);
+}
+.info-utilisateur{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+.nom-utilisateur{
+    font-weight: bold;
+    color: #333;
+}
+
+.btn-attente{
+    cursor: not-allowed;
+    opacity: 0.6;
+    background: #007bff;
+    padding: 8px 16px;
+    color: #fff;
+    border: 1px solid #6c757d;
+    border-radius: 50px;
+    font-size: 14px;
+}
+.btn-annuler{
+    background: #dc3545 ;
+    padding: 8px 16px;
+    color: #fff;
+    border: 1px solid #6c757d;
+    border-radius: 50px;
+    font-size: 14px;
+
+}
+.attente{
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+/* style pour le menu */
+.nav-tabs{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: space-around;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+}
+.nav-tabs .nav-item{
+    flex: 1;
+    text-align: center;
+}
+.nav-tabs .nav-link{
+    display: block;
+    padding: 12px;
+    color: #65676b;
+    text-decoration: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-weight: 500;
+}
+.nav-tabs .nav-link.active{
+    color: #0866FF;
+    border-bottom-color: #0866FF;
+    background: transparent;
+}
+.flex-fill{
+    flex:  1 1 auto;
+}
+.text-center{
+    text-align: center;
+}
+.mutual-avatar{
+    display: flex;
+}
+.mutual-cercle{
+    width: 24px;
+    height: 24px;
+    border-radius: 50%; border: 2px solid #fff;
+    margin-left: -8px; font-size: 10px; color:white; display: flex; align-items: center; justify-content: center;
+    object-fit: cover; font-weight: bold;
+}
+.mutual-avatar .mutual-cercle:first-child{
+    margin-left: 0;
+}

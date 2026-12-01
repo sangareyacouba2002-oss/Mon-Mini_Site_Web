@@ -1,0 +1,48 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion</title>
+  <link rel="stylesheet" href="{% static 'css/signup.css'%}">
+</head>
+<body>
+    <div class="contenaire">
+          <div class="sous">
+            <h2> Se connecter</h2>
+            <form method="post">
+              {% csrf_token %}
+              {% if form.non_field_errors %}
+              <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                <li>{{error}}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+
+             <div class="form-group">
+               <label for="{{ form.username.id_for_label }}"> Pseudo </label>
+                 {{ form.username }}
+                 {{ form.username.errors }}
+             </div>
+               <div class="form-group">
+                   <label for="{{ form.password.id_for_label }}"> Mot de passe</label>
+                   {{ form.password }}
+                   {{ form.password.errors }}
+               </div>
+              <input type="hidden" name="next" value="{{ next }}">
+              <button type="submit"> Connexion </button>
+            </form>
+              <div>
+                  <p style="text-align: center; margin-top:15px; ">
+                       <a href="{% url 'password_reset' %}"> Mot de passe oublié ?</a>
+                   </p>
+                   <p style="text-align: center; margin-top:15px; "> Pas de compte ?
+                       <a href="{% url 'app:signup' %}"> Creer un compte</a>
+                   </p>
+               </div>
+          </div>
+    </div>
+</body>
+</html>

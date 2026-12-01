@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ <title> Accueil du blog</title>
+{% endblock %}
+
+{% block content %}
+     <h1> Le Blog De Sangare </h1>
+      {% for post in posts %}
+      <article>
+          <div class="post-title">
+                 <h2> {{ post.title}}</h2>
+                {% if request.user.is_authenticated and request.user == post.author %}
+             <div class="edit-delete">
+               <a href="{% url 'app:edit' post.slug %}"> Editer </a>
+               <a href="{% url 'app:delete' post.slug %}"> Suprimer </a>
+             </div>
+                {% endif %}
+          </div>
+           <h5 class="post-author"> Publier par <i>  {{ post.author_or_default }}</i> le  {{ post.date| date:'j F Y'}}</h5>
+           <p class ="post-detail"> {{post.content|safe|truncatewords:50}}</p>
+          <form action="{% url 'app:detail' post.slug %}">
+              <button class="btn btn-submit"> Lire l'article </button>
+          </form>
+      </article>
+      {% endfor%}
+
+{% endblock %}

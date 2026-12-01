@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ <title>Suprimer un article</title>
+{% endblock %}
+
+{% block content %}
+
+ <form method="post">
+     {% csrf_token %}
+     <p class="message-delete"> Etre vous sur de vouloir supprimer "{{posts}}"? </p>
+     <div class="delete-btn-group">
+     <input type = "submit" value ="oui, supprimer" class="btn-delete-action btn-delete-confirm">
+     <a href="{% url 'app:home' %}" class="btn-delete-action btn-delete-cancel"> Non, annuler</a>
+       </div>
+ </form>
+{% endblock %}

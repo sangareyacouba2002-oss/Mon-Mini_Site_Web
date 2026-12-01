@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+  <link rel="stylesheet" href="{% static 'css/accueil.css' %}">
+    <title>Acceuil</title>
+</head>
+<body>
+     <div class="contenaire">
+          <div class="sous">
+               <div class="menu">
+                 <a href="{% url 'app:login' %}"> Se connecter</a>
+                 <a href="{% url 'app:home' %}"> Passer en mode visiteur</a>
+                 <a href=""> Passer en mode invité</a>
+                 <a href="{% url 'app:signup' %}"> S'inscrire</a>
+               </div>
+          </div>
+     </div>
+</body>
+</html>

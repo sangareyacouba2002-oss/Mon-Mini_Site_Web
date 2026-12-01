@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ <title> {{ post.title}}</title>
+{% endblock %}
+
+{% block content %}
+<article class="detail" >
+
+     <h1> {{ post.title}}</h1>
+    {% if post.image %}
+    <img src="{{post.image.url}}" alt="L'image de l'article " class ="image-article" >
+    {% endif %}
+
+    {% if post.video %}
+    <video controls width="100%">
+        <source src="{{ post.video.url}}" type="video/mp4">
+    </video>
+    {% endif %}
+     <div class="contenu-article">
+         <p>{{ post.content|linebreaks|safe}}</p>
+         <p>{{post.likes.count}} likes</p>
+     </div>
+ <div class="post-action">
+        <div class="like-section">
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" name="like-btn" class="like-btn">
+                  💖 Like <span class="like-count"> {{post.total_likes }} </span>
+              </button>
+            </form>
+        </div>
+        <button type="button" class="btn-toggle-comments" onclick="toggleComments()" >
+            🗯Voir les {{post.comments.count}} commentaires
+        </button>
+
+       <div id="comments-wrapper" style="display: none;">
+                    <div class="comment-section">
+                        <form  method="post">
+                        {% csrf_token %}
+                        <textarea name="content" placeholder="Ecris un commentaire..." rows="3"></textarea>
+                        <button type="submit" name="comment-btn" class="btn-comment"> 🗯Commenter</button>
+                         </form>
+                    </div>
+
+                <div class="comment-list">
+                      {% for comment in post.comments.all %}
+                      <div class="comment">
+                          <strong>
+                              {% if comment.user == request.user %}
+                                Vous
+                              {% else %}
+                                   {{comment.user.username}}
+                              {% endif %}
+                          </strong>
+                            <p> {{comment.content}}</p>
+                            <small> {{comment.create_at}}</small>
+                      </div>
+                       {% empty %}
+                        <p class="no-comment"> Aucun commentaire pour l'instant. </p>
+                        {% endfor %}
+               </div>
+       </div>
+ </div>
+</article>
+{% endblock %}
+{% block scripts %}
+<script >
+    function toggleComments(){
+        const wrapper = document.getElementById('comments-wrapper');
+        const btn = document.querySelector('.btn-toggle-comments');
+        const isHidden = window.getComputedStyle(wrapper).display ==='none';
+
+        if (isHidden){
+            wrapper.style.display='block';
+            btn.innertHTML = 'Masquer les commentaire';
+        }else{
+            wrapper.style.display= 'none';
+            btn.innerHTML ='Voir les {{post.comments.count}} commentaires';
+        }
+    }
+
+</script>
+{% endblock %}

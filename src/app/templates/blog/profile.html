@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1> Profile de {{profile_user.username}}</h1>
+{% if friendship_status == 'self' %}
+<p> Mon profile </p>
+{% elif friendship_status == 'accepted' %}
+<p> Vous etes amis </p>
+<a href="{% url 'friends:inbox'  %}"> Envoyer un message</a>
+{% elif friendship_status == 'pending' %}
+<p> Demande d'ami en attente </p>
+
+{% elif friendship_status == None %}
+<form action="{% url 'friends:send_friend_request' profile_user.id %}" method="post">
+  {% csrf_token %}
+  <button type="submit"> Ajouter un ami</button>
+</form>
+{% endif %}
+<br>
+<h3> Ses posts </h3>
+{% for post in posts %}
+  <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px">
+    <h4> {{post.title}}</h4>
+    <p> {{ post.content }}</p>
+    <small style="color: gray;"> Publier le {{ post.date|date:"d M Y" }}</small>
+
+  </div>
+  {% empty %}
+  <p style="color: gray;"> {{profile_user.username}} n'a aucun post pour l'instant. </p>
+{% endfor %}
+{% endblock %}
+
+
+
+

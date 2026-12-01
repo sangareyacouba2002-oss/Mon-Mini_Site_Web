@@ -1,0 +1,220 @@
+    {% load static %}
+    {% load friend_extras %}
+<!DOCTYPE html>
+ <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+            <title>Amis</title>
+    <link rel="stylesheet" href="{% static 'css/friend_list.css' %}">
+    <script src="{% static 'js/friends.js' %}"></script>
+        </head>
+   <body>
+            <nav>
+                <div>
+                    <a href="{% url 'app:home' %}" class="btn btn-light"> Retour</a>
+                    <span class="navbar-brand m-0 h5"> Amis</span>
+                    <span style="width: 60px;"></span>
+                </div>
+            </nav>
+        <div class="container mt-3">
+            <ul class="nav nav-tabs mb-3">
+                <li class="nav-item flex-fill text-center">
+                    <a  class="nav-link {% if active_tab == 'amis' %} active{% endif %}" href="?tab=amis">Amis</a>
+                </li>
+                <li class="nav-item flex-fill text-center">
+                    <a class="nav-link {% if active_tab == 'recues' %} active{% endif %}"  href="?tab=recues">Reçues</a>
+                </li>
+                <li class="nav-item flex-fill text-center">
+                    <a  class="nav-link {% if active_tab == 'envoyees' %} active{% endif %}" href="?tab=envoyees">Envoyées</a>
+                </li>
+                <li class="nav-item flex-fill text-center">
+                    <a class="nav-link {% if active_tab == 'suggestion' %} active{% endif %}" href="?tab=suggestion">Suggestion</a>
+                </li>
+            </ul>
+
+            {% if active_tab == 'amis' %}
+                 <h3> Mes amis </h3>
+                  {% if friends %}
+                         {% for friend_user in friends %}
+                     <div class="contenaire">
+                        <div class="row">
+                             <div class="col">
+                                            <div class="card">
+                                                    <div class="card-body">
+                                                          <div class="user-info">
+                                                              {% if friend_user.profile_user.photo_profile and  friend_user.profile_user.photo_profile.name != 'avatars/default.png' and friend_user.profile_user.photo_profile..name != ''  %}
+                                                                   <img src="{{ friend_user.profile_user.photo_profile.url }}" alt="{{ friend_user.username}}" class="avatar-img">
+                                                                 {% else %}
+                                                                   <div class="avatar" style="background-color: {{friend_user.username|avatar_color}}">
+                                                                       {{ friend_user.username|first_letter }}
+                                                                   </div>
+                                                              {% endif %}
+                                                              <div>
+                                                                 <strong style="font-size: 16px; font-weight: bold; font-family: 'Segoe UI', Tahoma, sans-serif"> {{ friend_user.first_name  }} {{ friend_user.last_name  }}</strong>
+                                                              </div>
+                                                          </div>
+                                                        <a href="{% url 'friends:conversation' friend_user.id %}" class="btn btn-primary">
+                                                                    Envoyer un message
+                                                        </a>
+                                                    </div>
+                                            </div>
+                                         {% endfor %}
+                             </div>
+                        </div>
+                     </div>
+                  {% else %}
+                  <p class="text-muted"> Tu n'as pas encore d'ami</p>
+                  {% endif %}
+
+            {% elif active_tab == 'recues' %}
+                     <h3> Les demandes  reçues </h3>
+                  {% for item in pending_sender %}
+                    <div class="contenaire">
+                      <div class="row">
+                         <div class="col">
+                              <div class="card" id="u-{{ item.friendship.id }}">
+                                <div class="card-body">
+                                     <div class="user-info">
+                                                              {% if item.user.profile_user.photo_profile and  item.user.profile_user.photo_profile.name != 'avatars/default.png' and u.profile_user.photo_profile..name != ''  %}
+                                                                   <img src="{{ item.user.profile_user.photo_profile.url }}" alt="{{ item.user.username}}" class="avatar-img">
+                                                                 {% else %}
+                                                                   <div class="avatar" style="background-color: {{u.username|avatar_color}}">
+                                                                       {{ item.user.username|first_letter }}
+                                                                   </div>
+                                                              {% endif %}
+                                                              <div>
+                                                                 <strong style="font-size: 16px; font-weight: bold; font-family: 'Segoe UI', Tahoma, sans-serif"> {{ item.user.username}}  </strong>
+                                                              </div>
+                                          <div class="amis-commun" style="display: flex; align-items: center; gap: 5px; margin-top: 6px;">
+                                             {% if item.user.mutual_count > 0 %}
+                                                <div class="mutual-avatar">
+                                                     {% for mu in item.user.mutual_users|slice:":3" %}
+                                                              {% if mu.profile_user.photo_profile and  mu.profile_user.photo_profile.name != 'avatars/default.png' and mu.profile_user.photo_profile..name != ''  %}
+                                                                   <img src="{{ mu.profile_user.photo_profile.url }}" alt="{{ mu.username}}" title="{{ mu.username }}" class="mutual-cercle">
+                                                                 {% else %}
+                                                                   <div class="mutual-cercle" style="background-color: {{mu.username|avatar_color}};">
+                                                                       {{ mu.username|first_letter }}
+                                                                   </div>
+                                                              {% endif %}
+                                                     {% endfor %}
+                                                </div>
+                                              <small style="font-size: 12px; font-style: italic">
+                                                 {% if item.user.mutual_count == 1 %}
+                                                    1 ami(e) en commun
+                                                 {% else %}
+                                                    {{ item.user.mutual_count }} ami(e)s en commun
+                                                 {% endif  %}
+                                               </small>
+                                             {% else %}
+                                               <small style="font-size: 12px; font-style: italic" > Aucun(e) ami(e) en commun </small>
+                                            {% endif %}
+
+                                          </div>
+
+                                     </div>
+                                           <div class="btn-group">
+                                                <button onclick="handleRequest({{ item.friendship.id }}, 'accept')" class="btn btn-success"> Accepter</button>
+                                                <button onclick="handleRequest({{ item.friendship.id}}, 'refuser')" class="btn btn-danger"> Refuser</button>
+                                           </div>
+                               </div>
+                             </div>
+                         </div>
+                      </div>
+                    </div>
+
+                      {% empty %}
+                        <p class="text-muted"> Aucune demande recçues </p>
+                  {% endfor %}
+            {% elif active_tab == 'envoyees' %}
+             <h3 class="titre-section"> Demande que vous aviez envoyer </h3>
+                         <div class="Liste-demande">
+                             {% for req in sent_requests%}
+                             <div class="contenaire">
+                                 <div class="row">
+                                     <div class="col">
+                                        <div class="carte-demande ">
+                                               <div class="user-info">
+                                                    {% if u.profile_user.photo_profile and profile_user.photo_profile.url %}
+                                                       <img src="{{ u.profile_user.photo_profile.url }}" alt="{{ u.username}}" class="avatar-img">
+                                                    {% else %}
+                                                          <div class="avatar" style="background-color: {{ req.receiver.username|avatar_color}}">
+                                                             {{ req.receiver.username|first_letter }}
+                                                          </div>
+                                                                 <span  style="font-size: 16px; font-weight: bold; font-family: 'Segoe UI', Tahoma, sans-serif"> {{ req.receiver.first_name}} {{ req.receiver.last_name}}
+                                                                  <br> <small style="font-size: 12px; font-style: italic; font-weight: 400;" > {{ req.created_at|time_ago }}</small>
+                                                                 </span>
+                                                    {% endif %}
+                                               </div>
+                                                    <div class="btn-group">
+                                                         <button class="btn btn-success">En attente </button>
+                                                        <form action="{% url 'friends:cancel_ask' req.pk %}" method="post" style="display: inline">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger" onclick="return confirm('Voulez vous annuler cette demande ?')"> Annuler la demande
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                        </div>
+                                        {% empty %}
+                                          <p class="texte-vide"> Aucune demande envoyée</p>
+                                    </div>
+                                 </div>
+                              </div>
+                             {% endfor %}
+                         </div>
+
+            {% elif active_tab == 'suggestion' %}
+                <h3> Connaissez vous peut etre ces personnes </h3>
+                {% for u in user_to_add %}
+                  <div class="contenaire">
+                     <div class="row">
+                       <div class="col">
+
+                            <div class="card" id="sug-{{ u.id }}">
+                               <div class="card-body">
+                                  <div class="user-info">
+                                      <div class="avatar" style="background-color: {{ u.username|avatar_color}};">
+                                         {{ u.username|first_letter }}
+                                      </div>
+                                        <span style="font-size: 16px; font-weight: bold; font-family: 'Segoe UI', Tahoma, sans-serif"> {{ u.first_name}} {{ u.last_name}} </span>
+                                       <br>
+                                         <div class="amis-commun" style="display: flex; align-items: center; gap: 5px">
+                                             {% if u.mutual_count > 0 %}
+                                                <div class="mutual-avatar" style="display: flex;">
+                                                     {% for mu in u.mutual_users %}
+                                                       {% if mu.profile_user.photo_profile and  mu.profile_user.photo_profile.name != 'avatars/default.png' and mu.profile_user.photo_profile..name != ''  %}
+                                                         <img src="{{ mu.profile_user.photo_profile.url }}" alt="{{ mu.username}}" title="{{ mu.username }}" class="mutual-cercle">
+                                                       {% else %}
+                                                           <div class="avatar-xs" style="background-color: {{mu.username|avatar_color}}; width: 24px; height: 24px;border-radius: 50%; border: 2px solid #fff; margin-left: -8px; font-size: 10px; color:white; display: flex; align-items: center; justify-content: center">
+                                                                {{ mu.username|first_letter }}
+                                                           </div>
+                                                       {% endif %}
+                                                     {% endfor %}
+                                                </div>
+                                                <small style="font-size: 12px; font-style: italic">
+                                                 {% if u.mutual_count == 1 %}
+                                                    1 ami(e) en commun
+                                                 {% else %}
+                                                    {{ u.mutual_count }} ami(e)s en commun
+                                                 {% endif  %}
+                                               </small>
+                                             {% else %}
+                                               <small style="font-size: 12px; font-style: italic" > Aucun(e) ami(e) en commun </small>
+                                             {% endif %}
+
+                                         </div>
+                                  </div>
+                                       <button onclick="sendRequest({{u.id}},this)" class="btn btn-outline"> Envoyer une demande d'amitié</button>
+                               </div>
+                            </div>
+                             {% empty %}
+                             <p class="text-muted"> Plus personne à ajouter</p>
+                       </div>
+                     </div>
+                  </div>
+               {% endfor %}
+            {% endif %}
+        </div>
+   </body>
+</html>
+
+

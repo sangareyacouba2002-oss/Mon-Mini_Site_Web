@@ -1,0 +1,191 @@
+{% load static %}
+{% load friend_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{% static 'css/friend_list.css' %}">
+     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <title>Profile de {{profile_user.user.username }}</title>
+</head>
+<body>
+<nav>
+      <div>
+          <a href="{% url 'app:home' %}" class="btn btn-light"> Retour</a>
+              <span style="width: 60px;"></span>
+      </div>
+</nav>
+  <div class="profile-card">
+      <div class="cover-section">
+          {% if profile_user.couverture and profile_user.couverture.name != 'banner/default.png' %}
+          <img src="{{ profile_user.couverture.url }}" alt="Couverture" class="cover-photo">
+         {% else %}
+            <img src="{% static 'banner/default.png' %}" alt="Couverture par defaut " class="cover-placeholder">
+         {% endif %}
+           <div class="avatar-box">
+               {% if  profile_user.photo_profile and profile_user.photo_profile.name != 'avatars/default.png' %}
+               <img src="{{ profile_user.photo_profile.url }}"   class="profile-avatar" alt="profile_user.username">
+             {% else %}
+                    <div style="background-color: {{ user.username|avatar_color }};" class="profile-avatar-placeholder">
+                        {{ profile_user.user.username|first_letter }}
+                    </div>
+             {% endif %}
+
+           </div>
+      </div>
+     <div class="profile-info">
+         <div class=" header-top">
+            <div>
+              <h2> {{ profile_user.user.username }} </h2>
+                 <span class="username">@{{ profile_user.user.first_name  }} {{ profile_user.user.last_name  }}</span>
+            </div>
+              {% if request.user.is_autheenticated and request.user %}
+               <div class="friendship-status-box">
+                   {% if is_friend %}
+                     <span class="status-badge status-friends">
+                         <i class="fas fa-user-check"></i> Vous etes amis
+                     </span>
+                   {% elif request_sent %}
+                   <span class="status-badge status-action">
+                       <i class="fas fa-user-clock"></i> Vous a envoyé une demande
+                   </span>
+                   {% else %}
+                   <span class="status-badge status-not-friends">
+                       <i class="fas fa-user-plus"></i> Vous n'etes ami
+                   </span>
+                   {% endif %}
+               </div>
+             {% endif %}
+         </div>
+
+        <p class="bio"> Biographie: {{ user.profile_user.bio|default:"Aucune biographie pour le moment." }}</p>
+         <div class="meta-detail">
+             {% if profile_user.ville %}
+           <span> Ville: {{  profile_user.ville }}</span>
+             {% endif %}
+             {% if profile_user.website %}
+              <span> <a href="{{ profile_user.website }}" target="_blank">Mon Portfolio</a></span>
+             {% endif %}
+             <span> Inscrit depuis {{ user.date_joined|date:"j M Y" }}</span>
+             {% if user.profile_user.telephone %}
+            <span> Telephone: {{  user.profile_user.telephone }}</span>
+             {% endif %}
+         </div>
+     </div>
+
+       <div class="posts-section">
+            <div class="user-posts-section">
+               <h3> Mes Publications ({{ user_posts.count }})
+               </h3>
+              {% if user_posts %}
+                <div class="posts-list">
+                   {% for post in user_posts %}
+                     <div class="post-card">
+                        <div class="post-header">
+                            <div class="post-badges">
+                              {% if post.published %}
+                                 <span class="badge badge-published"> Publié </span>
+                              {% else %}
+                                 <span class="badge badge-draft"> Brouillon </span>
+                              {% endif %}
+                               <span class="badge badge-visibility">
+                               {{ post.get_visibilite_display }}
+                               </span>
+                            </div>
+                        </div>
+
+                              <article class="detail" >
+                                     <h1> {{ post.title}}</h1>
+                                    {% if post.image %}
+                                    <img src="{{post.image.url}}" alt="L'image de l'article " class ="image-article" >
+                                    {% endif %}
+
+                                    {% if post.video %}
+                                    <video controls width="100%">
+                                        <source src="{{ post.video.url}}" type="video/mp4">
+                                    </video>
+                                    {% endif %}
+                                     <div class="post-content">
+                                         <p>{{ post.content|linebreaks|safe}}</p>
+                                     </div>
+                                 <div class="post-action">
+                                        <button type="button" class="btn-toggle-comments" onclick="toggleComments()" >
+                                            🗯Voir les  commentaires
+                                 </button>
+
+                                       <div id="comments-wrapper" style="display: none;">
+
+                                                <div class="comment-list">
+                                                      {% for comment in post.comments.all %}
+                                                      <div class="comment">
+                                                          <strong>
+                                                              {% if comment.user == request.user %}
+                                                                Vous
+                                                              {% else %}
+                                                                   {{comment.user.username}}
+                                                              {% endif %}
+                                                          </strong>
+                                                            <p> {{comment.content}}</p>
+                                                            <small> {{comment.create_at}}</small>
+                                                      </div>
+                                                       {% empty %}
+                                                        <p class="no-comment"> Aucun commentaire pour l'instant. </p>
+                                                        {% endfor %}
+                                               </div>
+                                         <div class="comment-section">
+                                                        <form  method="post">
+                                                        {% csrf_token %}
+                                                            <input type="hidden" name="post_id" value="{{post.id }}">
+                                                        <textarea name="content" placeholder="Ecris un commentaire..." rows="3"></textarea>
+                                                        <button type="submit" name="comment-btn" class="btn-comment"> 🗯Commenter</button>
+                                                         </form>
+                                          </div>
+                                       </div>
+                                 </div>
+                              </article>
+
+
+                         <div class="post-footer">
+                             <span> Modifié le {{ post.last_updated|date:"d/m/Y a H:i " }}</span>
+
+                             <form method="post">
+                                              {% csrf_token %}
+                                                <input type="hidden" name="post_id" value="{{post.id }}">
+                                              <button type="submit" name="like-btn" class="like-btn">
+                                                 <span> {{ post.likes.count }} 💖 J'aime </span>
+                                              </button>
+                             </form>
+
+                             <span> {{ post.comments.count}} commentaire{{ post.comments.count|pluralize }} </span>
+                         </div>
+                     </div>
+                    {% endfor %}
+                </div>
+              {% else %}
+               <p class="empty-post"> Vous n'avez aucun post pour le moment !</p>
+              {% endif %}
+         </div>
+       </div>
+
+  </div>
+<script >
+    function toggleComments(){
+        const wrapper = document.getElementById('comments-wrapper');
+        const btn = document.querySelector('.btn-toggle-comments');
+        const isHidden = window.getComputedStyle(wrapper).display ==='none';
+
+        if (isHidden){
+            wrapper.style.display='block';
+            btn.innertHTML = 'Masquer les commentaire';
+        }else{
+            wrapper.style.display= 'none';
+            btn.innerHTML ='Voir les {{post.comments.count}} commentaires';
+        }
+    }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}
+ <title> Ajouter un article</title>
+{% endblock %}
+
+{% block content %}
+<h1> Ajouter un article </h1>
+ <form method="post" enctype="multipart/form-data">
+     {% csrf_token %}
+     <div class="form-group">
+         {{ form.title.label_tag }}
+         {{ form.title }}
+     </div>
+     <div class="form-group">
+         {{ form.content.label_tag }}
+         {{ form.content }}
+     </div>
+     <div class="form-group">
+         {{ form.date.label_tag }}
+         {{ form.date }}
+     </div>
+
+     <label for="{{ form.visibilite.id_for_label}}"> Visibilité :</label>
+         {{ form.visibilite }}
+
+     <div class="form-group">
+         {{ form.image.label_tag }}
+         {{ form.image }}
+     </div>
+     <div class="form-group">
+        {{ form.video.label_tag }}
+         {{ form.video }}
+     </div>
+     <div class="checkbox-ligne">
+         {{ form.published.label_tag }}
+         {{ form.published }}
+     </div>
+     <input type = "submit" value ="Creer" class=" btn btn-submit">
+ </form>
+{% endblock %}

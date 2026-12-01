@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+         <div class="menu-amis">
+             <a href="{% url 'page_amis_onglet' 'suggestion' %}">Ajouter des amis</a>
+             <a href="{% url 'page_amis_onglet' 'envoyées'%}"> Demandes envoyées</a>
+             <a href="{% url 'page_amis_onglet' 'recues' %}"> Demandes reçues</a>
+             <a href="{% url 'page_amis_onglet' 'liste' %}">Mes amis</a>
+         </div>
+    {% if onglet == 'liste' %}
+            <div class="contenaire">
+               <div class="row">
+                     <div class="col">
+                            <h3> Mes amis </h3>
+                             {% if friends %}
+                                 {% for friend in friends %}
+                                    <div class="card">
+                                            <div class="card-body">
+                                                  <div class="user-info">
+                                                       {% if friend.profile_user.photo_profile %}
+                                                            <img src="{{ friend.profile_user.photo_profile.url }}" alt="{{ friend.username}}" class="avatar-img">
+                                                         {% else %}
+                                                           <div class="avatar" style="background-color: {{friend.username|avatar_color}}">
+                                                               {{ friend.username|first_letter }}
+                                                           </div>
+                                                       {% endif %}
+                                                      <div>
+                                                            <strong> {{ friend.username}}</strong>
+                                                      </div>
+                                                  </div>
+                                                <a href="{% url 'friends:conversation' friend.id %}" class="btn btn-primary">
+                                                            Envoyer un message
+                                                </a>
+                                            </div>
+                                    </div>
+                                 {% endfor %}
+                             {% else %}
+                                       <p class="text-muted"> Tu n'as pas encore d'ami</p>
+                             {% endif %}
+                   </div>
+              </div>
+            </div>
+    {% endif %
+{% elif onglet == ' recues ' %}
+    <div class="contenaire">
+       <div class="row">
+             <div class="col">
+                           <h4> Demandes reçues </h4>
+                          {% for req in pending_receiver %}
+                             <div class="card" id="req-{{req.pk }}">
+                               <div class="card-body">
+                                     <div class="user-info">
+                                                 {% if req.requester.profile_user.photo_profile %}
+                                                    <img src="{{ req.requester.profile_user.photo_profile.url }}" alt="{{ req.requester.username}}" class="avatar-img">
+                                                 {% else %}
+                                                   <div class="avatar" style="background-color: {{req.requester.username|avatar_color}}">
+                                                       {{ req.requester.username|first_letter }}
+                                                   </div>
+                                               {% endif %}
+                                               <div>
+                                                     <span> {{ req.requester.username}} veut etre ton ami(e)</span>
+                                                   <br>
+                                                   <small class="text-muted"> {{ req.created_at|time_ago }}</small>
+                                               </div>
+                                     </div>
+                                           <div class="btn-group">
+                                                <button onclick="handleRequest({{ req.pk}}, 'accept')" class="btn btn-success"> Accepter</button>
+                                                <button onclick="handleRequest({{ req.pk}}, 'reject')" class="btn btn-danger"> Refuser</button>
+                                           </div>
+                               </div>
+                             </div>
+                                 {% empty %}
+                                 <p class="text-muted"> Aucune demande </p>
+                          {% endfor %}
+             </div>
+       </div>
+    </div>
+{% endif %}
+
+{% if onglet =='suggestion' %}
+         <div class="contenaire">
+               <div class="row">
+                     <div class="col">
+                          <h4> Suggestion d'ami</h4>
+                                         {% for user in user_to_add %}
+                                            <div class="card" id="sug-{{ user.id }}">
+                                                  <div class="card-body">
+                                                        <div class="user-info">
+                                                             {% if user.profile_user.photo_profile %}
+                                                            <img src="{{user.profile_user.photo_profile.url}}" alt="{{ user.username}}" class="avatar-img">
+                                                             {% else %}
+                                                               <div class="avatar" style="background-color: {{ user.username|avatar_color}}">
+                                                                    {{ user.username|first_letter }}
+                                                               </div>
+                                                             {% endif %}
+                                                            <span> {{ user.username}} </span>
+                                                        </div>
+                                                      <button onclick="sendRequest({{user.id}},this)" class="btn btn-outline"> Envoyer une demande d'amitié</button>
+                                                  </div>
+                                            </div>
+                                                {% empty %}
+                                                <p class="text-muted"> Plus personne à ajouter</p>
+                                         {% endfor %}
+                     </div>
+               </div>
+        </div>
+{% endif %}
+
+
+
+ """  pending_ids = Friendship.objects.filter(requester=user, status='pending').values_list('receiver_id',float=True)
+            excluded_ids = set([user.id]) | friends_ids | set(pending_ids)
+
+            for r1, r2 in pending_ids:
+                excluded_ids.add(r1)
+                excluded_ids.add(r2)
+            context['user_to_add'] = User.objects.exclude(id__in=excluded_ids)[:10]
+
+        context['active_tab'] = tab
+        return context
+"""
+"""
+
+        context['friends']= get_friends(user)
+        context['pending_receiver'] = Friendship.objects.filter(receiver=user, status="pending").select_related(
+            'requester')
+        friend_ids = [f.id for f in context['friends']]
+        pending_ids = Friendship.objects.filter(Q(requester=user)|Q(receiver=user),status__in=['accepted','pending']).values_list('requester_id','receiver_id')
+        excluded_ids = set([user.id] + friend_ids )
+        for req_id, rec_id in pending_ids:
+            excluded_ids.add(req_id)
+            excluded_ids.add(rec_id)
+        context['user_to_add'] = User.objects.exclude(id__in=excluded_ids)[:10]
+        return context
+"""
+
+"""
+template_name ='friends/friends_list.html
+context_object_name = 'obj_list'
+
+def get_context_data(self, **kwargs):
+context = super().get_context_data(**kwargs)
+user = self.request.user
+onglet = self.request.GET.get('onglet', 'liste') # Lit ongle =xxx dans L'url
+context['onglet'] = onglet
+# 1.Suggestion : exclure moi + amis demande en cours
+if onglet =='suggestion':
+amis_ou_demandes_ids = FriendShip.object.filter(Q(user1=user) | Q(user2=user)).values_list('user1_id', 'user2_id')
+exclus = {user.id}
+for a,b in amis_ou_demandes_ids:
+exclus.update([a,b])
+context['users'] = User.objects.exclude(id__in=exclus)[:20]
+# 2. Envoyees
+elif onglet =='envoyees':
+context = ['demandes']= FriendShi.objects.filter(user1=user, status='en_attente').select_related('user')
+# 3. Recu
+elif onglet =='recues':
+context['demandes']=FriendShip.objects.filter(user2 = user , status ='en_attente').select_related('user')
+# 4. LISTE AMIS
+elif onglet == 'liste':
+fs = FriendShip.objects.filter(status ='acceptee').filter(Q(user1=user) | Q(user2=user)).select_related('user1', 'user2')
+context['amis'] = [f.user2 if f.user1 == user else f.user1 for f in fs]
+return context
+"""
+
+
+
+
+
+
+
+
+
+
+la vue
+
+    def get_template_names(self):
+        if self.request.GET.get('tab'):
+            return ['messages/menu_amis.html']
+        return ['messages/menu_amis.html']
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        tab = self.request.GET.get('tab', 'amis')
+        # amis par defaut
+        #1 Calcule des IDs d'amis pour mutual_count + suggestions
+        my_friends_qs= Friendship.objects.filter(status='accepted').filter(Q(requester=user) | Q(receiver=user))
+        friends_ids= set()
+        for f in my_friends_qs.values('requester_id', 'receiver_id'):
+            friends_ids.add(f['requester_id'])
+            friends_ids.add(f['receiver_id'])
+
+        # On remplit le contxt selon l'onglet actif
+        if tab =='amis':
+            context['friends'] = my_friends_qs.select_related('requester', 'receiver')
+        elif tab == 'recues':
+            context['pending_receiver'] = Friendship.objects.filter(receiver=user, status ='pending').select_related('requester', 'requester__profile').annotate(mutual_coun = Count('requester__friend_requests_sent', filter=Q(requester__friend_requests_sent__status='accepted', requester__friend_requests_sent__receiver_id__in=friends_ids))+ Count('requester__friend_requests_received', filter=Q(requester__friend_requests_received__status='accepted', requester__friend_requests_received__requester_id__in=friends_ids))).order_by('-created_at')
+        elif tab == 'envoyees':
+            context['pending_sender'] = Friendship.objects.filter(requester = user , status = 'pending').select_related('receiver', 'receiver__profile')
+        elif tab == 'suggestion':
+
+            # 1 les ids accepter
+            accepted_ids = Friendship.objects.filter(Q(requester=user)|Q(receiver=user), status='accepted').values_list('requester_id', 'receiver_id')
+            friends_ids = set()
+            for r, s in accepted_ids:
+                friends_ids.add(r)
+                friends_ids.add(s)
+
+            #  2 les ids des gens a qui j'ai envoyer une demande qui est en attente
+            sent_ids = Friendship.objects.filter(requester=user,status='pending').values_list('receiver_id', flat=True)
+            # 3 on fait la liste de tous les ids a exclure
+            excluded_ids = set([user.id]) | friends_ids | set(sent_ids)
+            # 4 on prend les 10 premier user qui ne sont pas dans la liste dexlusion
+            context['user_to_add'] = User.objects.exclude(id__in=excluded_ids)[:10]
+            context['sent_request_ids'] = sent_ids
+            return context
+
+
+
+
+###
+template_name = "messages/friends_list.html"
+      context_object_name = 'friends'
+
+      def get_queryset(self):
+          user = self.request.user
+          friends = Friendship.objects.filter(Q(requester=user)|Q(receiver=user),status ='accepted').select_related('requester', 'receiver')
+          friend_users = []
+          for f in friends:
+              friend_users.append(f.receiver if f.requester == user else f.requester)
+          return friend_users
+
+      def get_context_data(self, **kwargs):
+          context = super().get_context_data(**kwargs)
+          user = self.request.user
+          # 2. Suggestion:
+          friend_ids = [u.id for u in context['friends']]
+          excluded_ids = set([user.id])| set(friend_ids)
+          context['suggestion'] = User.objects.exclude(id__in=excluded_ids).order_by('?')[:10]
+
+          # 3 Demande reçues
+          context['pending_receiver'] = Friendship.objects.filter(receiver=user, status ='pending').select_related('requester')
+          return context
+###
+##
+
+    def get_users_with_mutuals(self, users_qs, mes_amis_ids):
+          return users_qs.annotate(mutual_count=Count('friend_requests_received',
+                                                      filter=Q(friend_requests_received__requester_id__in=mes_amis_ids,
+                                                               friend_requests_received__status ='accepted')
+                                                      ,distinct=True)+Count('friend_requests_sent',
+                                                                            filter=Q(friend_requests_sent__receiver_id__in=mes_amis_ids
+                                                                                     , friend_requests_sent__status='accepted'),
+                                                                            distinct=True))
+
+    def get_context_data(self, **kwargs):
+          context = super().get_context_data(**kwargs)
+          user = self.request.user
+          tab = self.request.GET.get('tab', 'amis')
+          context['active_tab'] = tab
+          friends = Friendship.objects.filter(Q(requester=user)|Q(receiver=user)
+                                              , status='accepted').select_related('requester', 'receiver')
+          friend_users = [f.receiver if f.requester == user else f.requester for f in  friends ]
+          mes_amis_ids = [f.id for f in friend_users ]
+          context['friends'] = self.get_users_with_mutuals(User.objects.filter(id__in = mes_amis_ids), mes_amis_ids)
+          pending_sender_qs = Friendship.objects.filter(receiver=user, status='pending').select_related('requester')
+          id_demandeur = pending_sender_qs.values_list('requester_id', flat=True)
+          id_demandeur = list(id_demandeur)
+          user_demandeur = User.objects.filter(id__in=id_demandeur)
+          context['pending_sender'] = self.get_users_with_mutuals(user_demandeur, mes_amis_ids)
+          context['pending_receiver'] = Friendship.objects.filter(receiver=user,status='pending').select_related('requester')
+          context['sent_request_ids'] =id_demandeur
+          # 5 suggestion
+          if tab == 'suggestion':
+              excluded_ids = list([user.id] + mes_amis_ids + id_demandeur)
+              suggestion_qs = User.objects.exclude(id__in = excluded_ids)
+            #  context['user_to_add'] = self.get_users_with_mutuals(suggestion_qs, mes_amis_ids).order_by('-mutual_count')[:10]
+              context['user_to_add']= suggestion_qs
+          return context
+#
+</body>
+</html>
+{% if u.mutual_count > 0 %}
+                                                <div class="mutual-avatar" style="display: flex">
+                                                     {% for mu in u.mutual_users %}
+                                                       <div class="avatar-xs" style="background-color: {{mu.username|avatar_color}}; width: 24px; height: 24px;border-radius: 50%; border: 2px solid #fff; margin-left: -8px; font-size: 10px; color:white; display: flex; align-items: center; justify-content: center">
+                                                            {{ mu.username|first_letter }}
+                                                       </div>
+                                                     {% endfor %}
+                                                </div>
+                                             {% endif %}
+                                             <small style="font-size: 12px; font-style: italic">{{ u.mutual_count }} ami(e)s en commun </small>

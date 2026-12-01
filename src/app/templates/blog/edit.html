@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}
+ <title> Editer l'article</title>
+{% endblock %}
+
+{% block content %}
+<h1> Editer l'article </h1>
+ <form method="post">
+     {% csrf_token %}
+     <div class="form-group">
+         {{ form.title.label_tag }}
+         {{ form.title }}
+         {{form.title.errors }}
+     </div>
+     <div class="form-group">
+         {{ form.content.label_tag }}
+         {{ form.content }}
+         {{ form.content.errors }}
+     </div>
+     <div class="form-group">
+         {{ form.image.label_tag }}
+         {{ form.image }}
+         {{ form.image.errors }}
+     </div>
+     <div class="checkbox-ligne">
+         {{ form.published.label_tag }}
+         {{ form.published }}
+     </div>
+     <input type = "submit" value ="Enregistrer" class="btn btn-submit">
+ </form>
+{% endblock %}

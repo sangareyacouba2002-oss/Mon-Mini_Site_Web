@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation avec {{other_user.username }}</title>
+    <link rel="stylesheet" href="{% static 'css/imessage.css' %}">
+</head>
+<body>
+<div class="chat-container">
+      <div class="header-bar">
+               <a href="{% url 'friends:inbox' %}" class="back-btn"> <
+                    <span class="header-badge">2</span>
+               </a>
+              <div class="header-center">
+                  <a href="{% url 'friends:user_profile' other_user.username %}">  <div class="avatar-sm">
+                                  {{other_user.username|first|upper}}{{ other_user.username|slice:"1:2"|upper}}
+                            </div></a>
+                            <div class="username"> {{ other_user.username }}</div>
+
+              </div>
+              <div class="spacer"></div>
+      </div>
+      <div id="messages-container">
+         {% for message in message_list %}
+            {% if message.sender == request.user %}
+                 <div class="msg-row msg-sent">
+                        <div class="message-sent">
+                            {{ message.content }}
+                            <span class="meta">
+                                {{ message.created_at|time:"H:i"}}
+                                {% if message.sender == request.user %}
+                                      {% if message.is_read %}
+                                          <span class="check-read"> »» </span>
+
+                                       {% else %}
+                                          <span class="check-sent"> » </span>
+                                       {% endif %}
+                                {% endif %}
+
+                            </span>
+                        </div>
+                 </div>
+            {% else %}
+               <div class="msg-row msg-receiver">
+                      <div class="message-receiver">
+                            {{ message.content }}
+                          <span class="meta"> {{ message.created_at|time:"H:i"}}</span>
+                      </div>
+               </div>
+            {% endif %}
+             {% empty %}
+             <div class="empty-msg">
+                 <p> Aucun message</p>
+             </div>
+         {% endfor %}
+
+     </div>
+        <div class="input-bar">
+            <form  method="post" class="input-form">
+                  {% csrf_token %}
+                <button type="button" class="icon-btn"> ⃝   </button>
+                <button type="button" class="icon-btn"> ₿ </button>
+                <input type="text" name="content" class="msg-input" placeholder=" Message" required autocomplete="off" id="message-input">
+                <button type="button" class="send-btn" id="send-btn"> Ω </button>
+            </form>
+        </div>
+</div>
+
+        <script >
+            document.addEventListener('DOMContentLoaded',function (){
+                var container= document.getElementById('message-container');
+                container.scrollTop = container.scrollHeight;
+            });
+            document.addEventListener("DOMContentLoaded", function () {
+                var container = document.getElementById('messages-container');
+                if (container){
+                    container.scrollTop = container.scrollHeight;
+                }
+
+            });
+            const input = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            input.addEventListener('input',function () {
+                if (this.value.trim().length > 0 ) {
+                    sendBtn.innerHTML = '↑';
+                    sendBtn.classList.add('active');
+                    sendBtn.setAttribute('type','submit');
+
+                }
+                else {
+                    sendBtn.innerHTML ='';
+                    sendBtn.classList.remove('active');
+                    sendBtn.setAttribute('type','button');
+                }
+
+            });
+        </script>
+</body>
+</html>
