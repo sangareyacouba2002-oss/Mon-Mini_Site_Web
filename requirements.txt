@@ -3,4 +3,4 @@ gunicorn
 whitenoise
 django-phonenumber-field
 phonenumbers
-pillow
+Pillow
