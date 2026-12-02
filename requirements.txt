@@ -5,4 +5,4 @@ django-phonenumber-field
 phonenumbers
 Pillow
 dj-database-url==2.1.0
-psycopg[binary]==3.2.3
+psycopg[binary]==3.2.10
