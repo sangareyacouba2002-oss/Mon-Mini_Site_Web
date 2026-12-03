@@ -32,10 +32,10 @@
                                 {{ message.created_at|time:"H:i"}}
                                 {% if message.sender == request.user %}
                                       {% if message.is_read %}
-                                          <span class="check-read"> »» </span>
+                                          <span class="check-read"> ✅ </span>
 
                                        {% else %}
-                                          <span class="check-sent"> » </span>
+                                          <span class="check-sent"> ☑️ </span>
                                        {% endif %}
                                 {% endif %}
 
